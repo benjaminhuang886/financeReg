@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>玄易金融分析平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep:    #080C14;
+      --bg-panel:   #0E1420;
+      --bg-card:    #131A26;
+      --border:     #1E2A3A;
+      --border-hi:  #2E4060;
+      --gold:       #C8A96E;
+      --gold-dim:   #8A6E42;
+      --aqua:       #3ECFCF;
+      --aqua-dim:   #1E7A7A;
+      --text-hi:    #EDF2F7;
+      --text-mid:   #8A9AB0;
+      --text-lo:    #4A5568;
+      --accent-red: #E05252;
+      --tab-w:      260px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-deep);
+      color: var(--text-hi);
+      font-family: 'Inter', 'Noto Serif TC', sans-serif;
+      overflow: hidden;
+    }
+
+    /* ─── LAYOUT ─────────────────────────────────── */
+    .shell {
+      display: grid;
+      grid-template-rows: 56px 1fr;
+      grid-template-columns: var(--tab-w) 1fr;
+      height: 100vh;
+    }
+
+    /* ─── TOPBAR ──────────────────────────────────── */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 28px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 10;
+    }
+    .topbar__logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .topbar__glyph {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--aqua) 100%);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-family: 'Noto Serif TC', serif;
+      color: var(--bg-deep);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .topbar__name {
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: .06em;
+      background: linear-gradient(90deg, var(--gold), var(--aqua));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .topbar__sep {
+      width: 1px; height: 22px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+    .topbar__sub {
+      font-size: 11px;
+      color: var(--text-mid);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .topbar__spacer { flex: 1; }
+    .topbar__pill {
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--aqua);
+      background: rgba(62,207,207,.08);
+      border: 1px solid rgba(62,207,207,.2);
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: .04em;
+    }
+    .topbar__dot {
+      width: 8px; height: 8px;
+      background: #4ADE80;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #4ADE8066;
+    }
+
+    /* ─── SIDEBAR ─────────────────────────────────── */
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0;
+      overflow: hidden;
+    }
+    .sidebar__section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-lo);
+      padding: 0 20px 8px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 20px;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: background .15s, border-color .15s;
+      position: relative;
+    }
+    .nav-item:hover {
+      background: rgba(255,255,255,.03);
+    }
+    .nav-item.active {
+      background: rgba(200,169,110,.06);
+      border-left-color: var(--gold);
+    }
+    .nav-item.active .nav-item__icon { color: var(--gold); }
+    .nav-item.active .nav-item__label { color: var(--text-hi); }
+    .nav-item__icon {
+      width: 32px; height: 32px;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      color: var(--text-mid);
+      flex-shrink: 0;
+    }
+    .nav-item__text { flex: 1; }
+    .nav-item__label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-mid);
+      display: block;
+      line-height: 1.2;
+    }
+    .nav-item__desc {
+      font-size: 10.5px;
+      color: var(--text-lo);
+      margin-top: 1px;
+    }
+    .nav-item__badge {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--gold-dim);
+      color: var(--bg-deep);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-weight: 600;
+    }
+    .sidebar__divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 20px;
+    }
+    .sidebar__footer {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+    }
+    .sidebar__footer-text {
+      font-size: 10px;
+      color: var(--text-lo);
+      letter-spacing: .04em;
+      line-height: 1.6;
+    }
+    .sidebar__footer-text span { color: var(--gold-dim); }
+
+    /* ─── MAIN CONTENT ────────────────────────────── */
+    .main {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-deep);
+    }
+
+    /* ─── CONTENT HEADER ──────────────────────────── */
+    .content-header {
+      padding: 20px 28px 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .content-header__title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-hi);
+      letter-spacing: .03em;
+    }
+    .content-header__sub {
+      font-size: 12px;
+      color: var(--text-mid);
+      margin-top: 3px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .content-header__actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-ghost {
+      font-size: 12px;
+      color: var(--text-mid);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-ghost:hover {
+      border-color: var(--border-hi);
+      color: var(--text-hi);
+    }
+
+    /* ─── PANEL WRAPPER ───────────────────────────── */
+    .panels-wrap {
+      flex: 1;
+      overflow: hidden;
+      padding: 16px 28px 20px;
+    }
+
+    /* ─── PANEL TABS ──────────────────────────────── */
+    .panel-tabs {
+      display: flex;
+      gap: 2px;
+      margin-bottom: 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      padding: 6px 6px 0;
+    }
+    .panel-tab {
+      padding: 8px 20px 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-mid);
+      cursor: pointer;
+      border-radius: 6px 6px 0 0;
+      transition: color .15s, background .15s;
+      border-bottom: 2px solid transparent;
+      user-select: none;
+    }
+    .panel-tab:hover { color: var(--text-hi); background: rgba(255,255,255,.03); }
+    .panel-tab.active {
+      color: var(--gold);
+      background: var(--bg-deep);
+      border-bottom-color: var(--gold);
+    }
+
+    /* ─── IFRAME PANEL ────────────────────────────── */
+    .iframe-panel {
+      width: 100%;
+      height: calc(100% - 40px);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      overflow: hidden;
+      position: relative;
+      display: none;
+    }
+    .iframe-panel.active { display: block; }
+    .iframe-panel iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    .iframe-panel__loader {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 5;
+      transition: opacity .4s;
+    }
+    .iframe-panel__loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .loader-spinner {
+      width: 36px; height: 36px;
+      border: 2px solid var(--border);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    .loader-text {
+      font-size: 12px;
+      color: var(--text-mid);
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: .06em;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── SPLIT VIEW ──────────────────────────────── */
+    .split-view {
+      display: none;
+      width: 100%;
+      height: calc(100% - 40px);
+      gap: 12px;
+    }
+    .split-view.active { display: grid; grid-template-columns: 1fr 1fr; }
+    .split-pane {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .split-pane__header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .split-pane__icon {
+      width: 22px; height: 22px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+    .split-pane__icon.gold { background: rgba(200,169,110,.15); color: var(--gold); }
+    .split-pane__icon.aqua { background: rgba(62,207,207,.12); color: var(--aqua); }
+    .split-pane__title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-hi);
+      letter-spacing: .04em;
+    }
+    .split-pane__tag {
+      margin-left: auto;
+      font-size: 10px;
+      color: var(--text-lo);
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--border);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .split-pane iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+    }
+
+    /* ─── PANEL TAB BADGE ─────────────────────────── */
+    .tab-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(62,207,207,.15);
+      color: var(--aqua);
+      border-radius: 3px;
+      padding: 0 5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* ─── STATUS BAR ──────────────────────────────── */
+    .statusbar {
+      height: 22px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 0 28px;
+      flex-shrink: 0;
+    }
+    .statusbar__item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--text-lo);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .statusbar__dot { width: 5px; height: 5px; border-radius: 50%; }
+    .statusbar__dot.green { background: #4ADE80; box-shadow: 0 0 4px #4ADE8066; }
+    .statusbar__dot.gold  { background: var(--gold); }
+    .statusbar__dot.aqua  { background: var(--aqua); }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 2px; }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar__logo">
+      <div class="topbar__glyph">玄</div>
+      <span class="topbar__name">玄易金融</span>
+    </div>
+    <div class="topbar__sep"></div>
+    <span class="topbar__sub">Finance Intelligence Platform</span>
+    <div class="topbar__spacer"></div>
+    <span class="topbar__pill">AI-Powered · v2.0</span>
+    <div class="topbar__dot" title="系統正常運行"></div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar__section-label">分析模組</div>
+
+    <div class="nav-item active" onclick="switchModule('indicator')">
+      <div class="nav-item__icon">📈</div>
+      <div class="nav-item__text">
+        <span class="nav-item__label">交易指標分析</span>
+        <span class="nav-item__desc">Technical Indicators</span>
+      </div>
+      <span class="nav-item__badge">AI</span>
+    </div>
+
+    <div class="nav-item" onclick="switchModule('rag')">
+      <div class="nav-item__icon">🧠</div>
+      <div class="nav-item__text">
+        <span class="nav-item__label">知識庫問答</span>
+        <span class="nav-item__desc">RAG Knowledge Base</span>
+      </div>
+      <span class="nav-item__badge">RAG</span>
+    </div>
+
+    <div class="nav-item" onclick="switchModule('split')">
+      <div class="nav-item__icon">⚡</div>
+      <div class="nav-item__text">
+        <span class="nav-item__label">雙視窗模式</span>
+        <span class="nav-item__desc">Split View</span>
+      </div>
+    </div>
+
+    <div class="sidebar__divider"></div>
+    <div class="sidebar__section-label">系統資訊</div>
+
+    <div class="nav-item" style="cursor:default;">
+      <div class="nav-item__icon" style="font-size:13px;">🔗</div>
+      <div class="nav-item__text">
+        <span class="nav-item__label" style="font-size:12px;">HuggingFace Spaces</span>
+        <span class="nav-item__desc">Gradio · 即時串流</span>
+      </div>
+    </div>
+
+    <div class="sidebar__footer">
+      <div class="sidebar__footer-text">
+        Powered by <span>Gradio</span> &amp; <span>HuggingFace</span><br>
+        © 2025 玄易金融分析平台
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- CONTENT HEADER -->
+    <div class="content-header" id="contentHeader">
+      <div>
+        <div class="content-header__title" id="headerTitle">交易指標分析</div>
+        <div class="content-header__sub" id="headerSub">benjamin886-xuanyfinance · Gradio App</div>
+      </div>
+      <div class="content-header__actions">
+        <button class="btn-ghost" onclick="reloadActive()">↺ 重新載入</button>
+        <button class="btn-ghost" onclick="openExternal()">⤴ 開新分頁</button>
+      </div>
+    </div>
+
+    <!-- PANELS WRAP -->
+    <div class="panels-wrap">
+
+      <!-- TABS (hidden in split mode) -->
+      <div class="panel-tabs" id="panelTabs">
+        <div class="panel-tab active" id="tab-indicator" onclick="switchTab('indicator')">
+          📈 交易指標
+        </div>
+        <div class="panel-tab" id="tab-rag" onclick="switchTab('rag')">
+          🧠 知識庫 RAG
+        </div>
+        <div class="panel-tab" id="tab-split" onclick="switchTab('split')">
+          ⚡ 雙視窗 <span class="tab-badge">NEW</span>
+        </div>
+      </div>
+
+      <!-- INDICATOR PANEL -->
+      <div class="iframe-panel active" id="panel-indicator">
+        <div class="iframe-panel__loader" id="loader-indicator">
+          <div class="loader-spinner"></div>
+          <div class="loader-text">載入交易指標系統…</div>
+        </div>
+        <iframe
+          id="iframe-indicator"
+          src="https://benjamin886-xuanyfinance.hf.space"
+          onload="hideLoader('loader-indicator')"
+          title="交易指標分析"
+        ></iframe>
+      </div>
+
+      <!-- RAG PANEL -->
+      <div class="iframe-panel" id="panel-rag">
+        <div class="iframe-panel__loader" id="loader-rag">
+          <div class="loader-spinner"></div>
+          <div class="loader-text">載入知識庫問答系統…</div>
+        </div>
+        <iframe
+          id="iframe-rag"
+          src=""
+          data-src="https://benjamin886-finrag.hf.space"
+          onload="hideLoader('loader-rag')"
+          title="RAG 知識庫問答"
+        ></iframe>
+      </div>
+
+      <!-- SPLIT VIEW -->
+      <div class="split-view" id="panel-split">
+        <div class="split-pane">
+          <div class="split-pane__header">
+            <div class="split-pane__icon gold">📈</div>
+            <span class="split-pane__title">交易指標分析</span>
+            <span class="split-pane__tag">xuanyfinance</span>
+          </div>
+          <iframe
+            src="https://benjamin886-xuanyfinance.hf.space"
+            title="交易指標"
+          ></iframe>
+        </div>
+        <div class="split-pane">
+          <div class="split-pane__header">
+            <div class="split-pane__icon aqua">🧠</div>
+            <span class="split-pane__title">知識庫 RAG 問答</span>
+            <span class="split-pane__tag">finrag</span>
+          </div>
+          <iframe
+            src="https://benjamin886-finrag.hf.space"
+            title="RAG 知識庫"
+          ></iframe>
+        </div>
+      </div>
+
+    </div><!-- /panels-wrap -->
+
+    <!-- STATUS BAR -->
+    <div class="statusbar">
+      <div class="statusbar__item">
+        <div class="statusbar__dot green"></div>
+        系統正常
+      </div>
+      <div class="statusbar__item">
+        <div class="statusbar__dot gold"></div>
+        交易指標模組 · LIVE
+      </div>
+      <div class="statusbar__item">
+        <div class="statusbar__dot aqua"></div>
+        RAG 知識庫模組 · LIVE
+      </div>
+      <div class="statusbar__item" style="margin-left:auto;" id="clock"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // ── State ─────────────────────────────────────────
+  const URLS = {
+    indicator: 'https://benjamin886-xuanyfinance.hf.space',
+    rag:       'https://benjamin886-finrag.hf.space',
+  };
+  const META = {
+    indicator: { title: '交易指標分析',  sub: 'benjamin886-xuanyfinance · Gradio App' },
+    rag:       { title: '知識庫 RAG 問答', sub: 'benjamin886-finrag · Gradio App' },
+    split:     { title: '雙視窗模式',   sub: '同時顯示交易指標 & 知識庫問答' },
+  };
+  let current = 'indicator';
+  let ragLoaded = false;
+
+  // ── Loader ───────────────────────────────────────
+  function hideLoader(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  }
+
+  // ── Tab switching ────────────────────────────────
+  function switchTab(key) {
+    // panels
+    ['indicator','rag'].forEach(k => {
+      document.getElementById('panel-'+k)?.classList.remove('active');
+    });
+    document.getElementById('panel-split')?.classList.remove('active');
+
+    if (key === 'split') {
+      document.getElementById('panel-split').classList.add('active');
+    } else {
+      document.getElementById('panel-'+key).classList.add('active');
+    }
+
+    // lazy-load RAG
+    if (key === 'rag' && !ragLoaded) {
+      const iframe = document.getElementById('iframe-rag');
+      iframe.src = iframe.dataset.src;
+      ragLoaded = true;
+    }
+
+    // tabs highlight
+    document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-'+key)?.classList.add('active');
+
+    // header
+    document.getElementById('headerTitle').textContent = META[key].title;
+    document.getElementById('headerSub').textContent   = META[key].sub;
+    current = key;
+  }
+
+  // ── Sidebar nav (mirrors tabs) ───────────────────
+  function switchModule(key) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    switchTab(key);
+  }
+
+  // ── Reload ───────────────────────────────────────
+  function reloadActive() {
+    if (current === 'indicator') {
+      const f = document.getElementById('iframe-indicator');
+      document.getElementById('loader-indicator').classList.remove('hidden');
+      f.src = f.src;
+    } else if (current === 'rag') {
+      const f = document.getElementById('iframe-rag');
+      document.getElementById('loader-rag').classList.remove('hidden');
+      f.src = URLS.rag;
+    }
+  }
+
+  // ── Open external ─────────────────────────────────
+  function openExternal() {
+    const url = current === 'rag' ? URLS.rag : current === 'split' ? URLS.indicator : URLS.indicator;
+    window.open(url, '_blank');
+  }
+
+  // ── Clock ─────────────────────────────────────────
+  function updateClock() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    document.getElementById('clock').textContent =
+      `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}  ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
